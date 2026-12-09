@@ -1,0 +1,17 @@
+---
+/**
+ * Botón flotante de WhatsApp, siempre visible.
+ */
+import { buildWhatsAppLink } from '@/utils/whatsapp';
+import Icon from '@/components/ui/Icon.astro';
+---
+
+<a
+  href={buildWhatsAppLink()}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label="Escríbenos por WhatsApp"
+  class="fixed right-4 bottom-4 z-40 grid size-[46px] place-items-center rounded-full bg-accent text-accent-contrast shadow-elevated transition-colors hover:bg-accent-strong md:right-8 md:bottom-8"
+>
+  <Icon name="whatsapp" size={24} />
+</a>

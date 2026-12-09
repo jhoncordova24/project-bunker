@@ -6,7 +6,7 @@ import { SITE } from '@/config/site';
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
 import AgeGate from '@/components/layout/AgeGate.astro';
-import BackToTop from '@/components/layout/BackToTop.astro';
+import WhatsAppFloat from '@/components/layout/WhatsAppFloat.astro';
 
 interface Props {
   title?: string;
@@ -78,7 +78,7 @@ const ogImage = new URL(image ?? '/og-image.jpg', Astro.site).href;
       <slot />
     </main>
     <Footer />
-    <BackToTop />
+    <WhatsAppFloat />
     <AgeGate />
   </body>
 </html>
