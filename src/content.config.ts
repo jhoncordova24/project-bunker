@@ -19,21 +19,23 @@ const categories = defineCollection({
 
 const products = defineCollection({
   loader: file('src/data/products.json'),
-  schema: z.object({
-    name: z.string(),
-    brand: z.string(),
-    category: reference('categories'),
-    price: z.number().positive(),
-    compareAtPrice: z.number().positive().optional(),
-    volumeMl: z.number().int().positive(),
-    abv: z.number().min(0).max(100).optional(),
-    origin: z.string().optional(),
-    description: z.string(),
-    image: z.string().optional(),
-    tags: z.array(z.string()).default([]),
-    featured: z.boolean().default(false),
-    inStock: z.boolean().default(true),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      name: z.string(),
+      order: z.number().int().default(0),
+      brand: z.string(),
+      category: reference('categories'),
+      price: z.number().positive(),
+      compareAtPrice: z.number().positive().optional(),
+      volumeMl: z.number().int().positive(),
+      abv: z.number().min(0).max(100).optional(),
+      origin: z.string().optional(),
+      description: z.string(),
+      image: image().optional(),
+      tags: z.array(z.string()).default([]),
+      featured: z.boolean().default(false),
+      inStock: z.boolean().default(true),
+    }),
 });
 
 export const collections = { categories, products };

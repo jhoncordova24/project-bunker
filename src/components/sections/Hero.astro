@@ -1,5 +1,7 @@
 ---
+import { Image } from 'astro:assets';
 import { SITE } from '@/config/site';
+import { getProduct } from '@/lib/catalog';
 import { buildWhatsAppLink } from '@/utils/whatsapp';
 import Container from '@/components/ui/Container.astro';
 import Button from '@/components/ui/Button.astro';
@@ -8,21 +10,29 @@ import Icon from '@/components/ui/Icon.astro';
 // Botellas decorativas del hero: debajo del texto en móvil, a la derecha en escritorio. Orden: izquierda, centro, derecha.
 const bottles = [
   {
-    src: '/images/products/flor-cania.avif',
+    slug: 'flor-de-cana-anejo-oro-4-750',
     wrap: 'left-[-6%] bottom-[2%] h-[78%] -rotate-8 z-0',
     delay: '-2s',
   },
   {
-    src: '/images/products/red-label.avif',
+    slug: 'johnnie-walker-red-label-750',
     wrap: 'left-1/2 -translate-x-1/2 bottom-0 h-full z-10',
     delay: '0s',
   },
   {
-    src: '/images/products/jagermeister.avif',
+    slug: 'jagermeister-700',
     wrap: 'right-[-6%] bottom-[4%] h-[74%] rotate-7 z-0',
     delay: '-4s',
   },
 ];
+
+const bottleImages = await Promise.all(
+  bottles.map(async (b) => {
+    const image = (await getProduct(b.slug))?.image;
+    if (!image) throw new Error(`Hero: el producto "${b.slug}" no existe o no tiene imagen`);
+    return { ...b, image };
+  }),
+);
 
 // En móvil los dos botones van lado a lado, más compactos, para no robar altura.
 const ctaClass = 'px-3 py-3 text-sm xs:px-8 xs:py-4 xs:text-base';
@@ -47,7 +57,7 @@ const ctaClass = 'px-3 py-3 text-sm xs:px-8 xs:py-4 xs:text-base';
       {/* Cuadrado ajustado a la altura disponible: en móvil el grupo se
           encoge sin que las botellas se separen. */}
       <div class="absolute inset-y-0 left-1/2 aspect-square -translate-x-1/2 lg:right-0 lg:left-0 lg:aspect-auto lg:translate-x-0">
-        {bottles.map((b) => (
+        {bottleImages.map((b) => (
           <div class:list={['absolute aspect-square', b.wrap]}>
             {/* La animación va en una capa propia y la sombra en la imagen: así la
               sombra se pinta una vez dentro de la capa en vez de recalcularse
@@ -56,13 +66,13 @@ const ctaClass = 'px-3 py-3 text-sm xs:px-8 xs:py-4 xs:text-base';
               style={`animation-delay: ${b.delay}`}
               class="size-full animate-float will-change-transform motion-reduce:animate-none"
             >
-              <img
-                src={b.src}
+              <Image
+                src={b.image}
+                widths={[250, 500]}
+                sizes="(min-width: 860px) 400px, 70vw"
                 alt=""
                 loading="eager"
                 decoding="async"
-                width="500"
-                height="500"
                 class="size-full object-contain drop-shadow-[0_24px_30px_rgb(0_0_0/0.6)]"
               />
             </div>
@@ -98,11 +108,14 @@ const ctaClass = 'px-3 py-3 text-sm xs:px-8 xs:py-4 xs:text-base';
       style="animation-delay: 400ms"
       class="animate-fade-up motion-reduce:animate-none mt-2 grid w-full grid-cols-2 gap-2 xs:flex xs:w-auto xs:flex-wrap xs:gap-3 md:mt-4"
     >
-      <Button href="/catalogo" size="lg" class={ctaClass}>
+      <Button href="/catalogo/" size="lg" class={ctaClass}>
         Ver catálogo <Icon name="arrowRight" size={18} />
       </Button>
       <Button href={buildWhatsAppLink()} external variant="secondary" size="lg" class={ctaClass}>
-        <Icon name="whatsapp" size={18} /> <span><span class="hidden xs:inline">Pedir por </span>WhatsApp</span>
+        <Icon name="whatsapp" size={18} />{' '}
+        <span>
+          <span class="hidden xs:inline">Pedir por </span>WhatsApp
+        </span>
       </Button>
     </div>
   </Container>

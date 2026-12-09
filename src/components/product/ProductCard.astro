@@ -10,7 +10,7 @@ interface Props {
 }
 
 const { product } = Astro.props;
-const href = `/producto/${product.slug}`;
+const href = `/producto/${product.slug}/`;
 const discount = getDiscountPercent(product.price, product.compareAtPrice);
 ---
 

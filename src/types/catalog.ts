@@ -1,3 +1,5 @@
+import type { ImageMetadata } from 'astro';
+
 /**
  * Modelos de dominio del catálogo.
  * Los componentes dependen de estos tipos, NO de la fuente de datos
@@ -27,8 +29,10 @@ export interface Product {
   abv?: number;
   origin?: string;
   description: string;
-  image?: string;
+  image?: ImageMetadata;
   tags: string[];
   featured: boolean;
   inStock: boolean;
+  /** Posición en listados (destacados, relacionados, catálogo) */
+  order: number;
 }

@@ -43,7 +43,8 @@ Alias de importación: `@/` → `src/` (ej. `import { SITE } from '@/config/site
 
 - **Cambiar datos del negocio** (teléfono, WhatsApp, dirección, horario, redes, moneda): `src/config/site.ts`.
 - **Agregar un producto**: añade un objeto en `src/data/products.json`. El `id` es la URL (`/producto/<id>`) y `category` debe ser el `id` de una categoría existente. El esquema se valida al compilar.
-- **Imágenes de productos**: guárdalas en `public/images/products/` y usa `"image": "/images/products/archivo.webp"`. Sin imagen se muestra una botella ilustrada con el color de la categoría.
+- **Imágenes de productos**: guárdalas en `src/assets/images/products/` y usa `"image": "../assets/images/products/archivo.webp"`. Sin imagen se muestra una botella ilustrada con el color de la categoría. El campo `"order"` fija la posición en los listados.
+- **Enlaces internos**: llevan siempre `/` final (`/catalogo/`).
 - **Colores y tipografía**: tokens en el bloque `@theme` de `src/styles/global.css` (Tailwind CSS v4). Cada token genera sus utilidades, p. ej. `--color-accent` → `bg-accent`, `text-accent`. Para combinar clases en componentes usa `cn()` (`src/utils/cn.ts`).
 
 ## Cómo escalar

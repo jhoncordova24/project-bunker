@@ -1,5 +1,6 @@
 ---
 import type { GetStaticPaths } from 'astro';
+import { getImage } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Container from '@/components/ui/Container.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
@@ -25,6 +26,18 @@ export const getStaticPaths = (async () => {
 const { product } = Astro.props;
 const related = await getRelatedProducts(product);
 
+// WhatsApp y Facebook no muestran bien AVIF: para compartir se genera un JPG.
+const ogImage =
+  product.image &&
+  (await getImage({
+    src: product.image,
+    width: 1200,
+    height: 630,
+    fit: 'contain',
+    background: '#16181a',
+    format: 'jpg',
+  }));
+
 const specs = [
   { label: 'Marca', value: product.brand },
   { label: 'Contenido', value: formatVolume(product.volumeMl) },
@@ -33,14 +46,14 @@ const specs = [
 ].filter((s) => s.value);
 ---
 
-<BaseLayout title={product.name} description={product.description} image={product.image}>
+<BaseLayout title={product.name} description={product.description} image={ogImage?.src}>
   <Container>
     <div class="pt-8">
       <Breadcrumbs
         items={[
           { label: 'Inicio', href: '/' },
-          { label: 'Catálogo', href: '/catalogo' },
-          { label: product.category.name, href: `/catalogo/${product.category.slug}` },
+          { label: 'Catálogo', href: '/catalogo/' },
+          { label: product.category.name, href: `/catalogo/${product.category.slug}/` },
           { label: product.name },
         ]}
       />
@@ -54,7 +67,7 @@ const specs = [
       <div class="grid justify-items-start gap-4">
         <a
           class="font-display text-sm tracking-eyebrow text-accent uppercase"
-          href={`/catalogo/${product.category.slug}`}
+          href={`/catalogo/${product.category.slug}/`}
         >
           {product.category.name}
         </a>

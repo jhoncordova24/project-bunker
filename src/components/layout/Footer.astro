@@ -27,12 +27,7 @@ const socialClass =
         {socials.map((s) => (
           <li>
             {s.href ? (
-              <a
-                href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                class={socialClass}
-              >
+              <a href={s.href} target="_blank" rel="noopener noreferrer" class={socialClass}>
                 <Icon name={s.name} label={s.label} />
               </a>
             ) : (

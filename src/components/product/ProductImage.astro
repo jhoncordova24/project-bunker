@@ -3,6 +3,7 @@
  * Imagen del producto. Si no hay imagen, dibuja una botella SVG con el color
  * de su categoría, para que el catálogo se vea bien desde el primer día.
  */
+import { Image } from 'astro:assets';
 import type { Product } from '@/types/catalog';
 
 interface Props {
@@ -22,14 +23,14 @@ const labelFit = label.length > 6 ? { textLength: 26, lengthAdjust: 'spacingAndG
   style={`--tint: ${product.category.color}`}
 >
   {product.image ? (
-    <img
+    <Image
       src={product.image}
+      widths={[250, 500]}
+      sizes="(min-width: 860px) 600px, 50vw"
       alt={product.name}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       class="size-full object-contain p-[6%] drop-shadow-[0_14px_20px_rgb(0_0_0/0.55)]"
-      width="500"
-      height="500"
     />
   ) : (
     <svg
@@ -55,7 +56,7 @@ const labelFit = label.length > 6 ? { textLength: 26, lengthAdjust: 'spacingAndG
         x="60"
         y="98"
         text-anchor="middle"
-        font-family="Oswald, sans-serif"
+        style="font-family: var(--font-oswald), sans-serif"
         font-size="8"
         fill="var(--tint)"
         letter-spacing="1"

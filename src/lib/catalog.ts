@@ -30,14 +30,10 @@ export async function getCategories(): Promise<Category[]> {
   return entries.map(toCategory).sort((a, b) => a.order - b.order);
 }
 
-export async function getCategory(slug: string): Promise<Category | undefined> {
-  return (await getCategories()).find((c) => c.slug === slug);
-}
-
 export async function getProducts(): Promise<Product[]> {
   const [entries, categories] = await Promise.all([getCollection('products'), getCategories()]);
   const bySlug = new Map(categories.map((c) => [c.slug, c]));
-  return entries.map((e) => toProduct(e, bySlug));
+  return entries.map((e) => toProduct(e, bySlug)).sort((a, b) => a.order - b.order);
 }
 
 export async function getProduct(slug: string): Promise<Product | undefined> {

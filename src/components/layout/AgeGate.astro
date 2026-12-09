@@ -45,8 +45,10 @@ import Button from '@/components/ui/Button.astro';
     }
   };
 
-  const dialog = document.querySelector<HTMLDialogElement>('[data-age-gate]');
-  if (dialog && !read()) setup(dialog);
+  document.addEventListener('astro:page-load', () => {
+    const dialog = document.querySelector<HTMLDialogElement>('[data-age-gate]');
+    if (dialog && !read()) setup(dialog);
+  });
 
   function setup(dialog: HTMLDialogElement) {
     dialog.showModal();
