@@ -68,5 +68,35 @@
     "image": "../assets/images/products/jagermeister.avif",
     "tags": ["hierbas", "56 hierbas"],
     "featured": true
+  },
+  {
+    "id": "smirnoff-green-apple-700",
+    "order": 0,
+    "name": "Smirnoff Manzana Verde",
+    "brand": "Smirnoff",
+    "category": "vodka",
+    "price": 50,
+    "volumeMl": 700,
+    "description": "Vodka con sabor a manzana verde, fresco y suave.",
+    "image": "../assets/images/products/smirnoff_manzana.avif",
+    "tags": ["manzana", "saborizado"],
+    "featured": true,
+    "isNew": true
+  },
+  {
+    "id": "jack-daniels-old-no-7-750",
+    "order": -1,
+    "name": "Jack Daniel's Old No. 7",
+    "brand": "Jack Daniel's",
+    "category": "whisky",
+    "price": 120,
+    "volumeMl": 750,
+    "abv": 40,
+    "origin": "Estados Unidos",
+    "description": "Whiskey de Tennessee suave, con notas de vainilla y caramelo.",
+    "image": "../assets/images/products/jack.avif",
+    "tags": ["tennessee", "whiskey"],
+    "featured": true,
+    "isNew": true
   }
 ]

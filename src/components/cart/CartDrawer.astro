@@ -1,0 +1,203 @@
+---
+/**
+ * Panel lateral del carrito. El pedido se envía completo por WhatsApp.
+ */
+import { getImage } from 'astro:assets';
+import { getProducts } from '@/lib/catalog';
+import { formatVolume } from '@/utils/format';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+const catalog = Object.fromEntries(
+  await Promise.all(
+    (await getProducts())
+      .filter((p) => p.inStock)
+      .map(async (p) => [
+        p.slug,
+        {
+          name: p.name,
+          price: p.price,
+          volume: formatVolume(p.volumeMl),
+          image: p.image && (await getImage({ src: p.image, width: 120 })).src,
+        },
+      ]),
+  ),
+);
+
+const qtyButton =
+  'grid size-8 place-items-center rounded-sm border border-line bg-surface-2 hover:border-accent';
+---
+
+<dialog
+  data-cart
+  aria-labelledby="cart-title"
+  class="m-0 ml-auto h-dvh max-h-none w-full max-w-105 border-l border-line bg-surface p-0 text-foreground shadow-elevated backdrop:bg-background/80"
+>
+  <div class="flex h-full flex-col">
+    <div class="flex items-center justify-between border-b border-line p-4">
+      <h2 id="cart-title" class="text-xl uppercase">Tu pedido</h2>
+      <button type="button" class="p-2" data-cart-close>
+        <span class="sr-only">Cerrar carrito</span>
+        <Icon name="close" size={22} />
+      </button>
+    </div>
+
+    <p class="p-8 text-center text-muted" data-cart-empty>
+      Tu carrito está vacío.
+      <a href="/catalogo/" class="mt-2 block text-accent underline">Ver catálogo</a>
+    </p>
+
+    <ul class="flex-1 overflow-y-auto overscroll-contain px-4" data-cart-list></ul>
+
+    <div class="grid gap-3 border-t border-line p-4" data-cart-footer hidden>
+      <p class="flex items-baseline justify-between font-display uppercase">
+        <span>Total</span>
+        <span class="text-2xl text-accent" data-cart-total></span>
+      </p>
+      <Button data-cart-send size="lg" class="w-full">
+        <Icon name="whatsapp" size={18} />
+        Enviar pedido
+      </Button>
+      <button type="button" class="text-sm text-muted underline" data-cart-clear>
+        Vaciar carrito
+      </button>
+    </div>
+  </div>
+
+  <template data-cart-item>
+    <li class="flex gap-3 border-b border-line py-3">
+      <img alt="" width="64" height="64" class="size-16 shrink-0 object-contain" data-image />
+      <div class="grid flex-1 gap-1">
+        <p class="text-sm font-semibold" data-name></p>
+        <p class="text-xs text-muted" data-detail></p>
+        <div class="flex items-center gap-2">
+          <button type="button" class={qtyButton} data-step="-1">−</button>
+          <span class="min-w-6 text-center" data-qty></span>
+          <button type="button" class={qtyButton} data-step="1">+</button>
+          <button type="button" class="ml-auto text-xs text-muted underline" data-remove>
+            Quitar
+          </button>
+        </div>
+      </div>
+      <p class="text-sm font-semibold whitespace-nowrap" data-subtotal></p>
+    </li>
+  </template>
+
+  <script type="application/json" data-cart-catalog set:html={JSON.stringify(catalog).replace(/</g, '\\u003c')} />
+</dialog>
+
+<script>
+  import { addToCart, clearCart, readCart, setQty, CART_EVENT } from '@/lib/cart';
+  import { formatPrice } from '@/utils/format';
+  import { buildCartOrderLink } from '@/utils/whatsapp';
+
+  interface Item {
+    name: string;
+    price: number;
+    volume: string;
+    image?: string;
+  }
+
+  const $ = <T extends Element = HTMLElement>(selector: string, root: ParentNode = document) =>
+    root.querySelector<T>(selector);
+
+  function lines() {
+    const catalog: Record<string, Item> = JSON.parse($('[data-cart-catalog]')?.textContent ?? '{}');
+    // Se ignoran los productos que ya no existen o están agotados.
+    return Object.entries(readCart()).flatMap(([slug, qty]) => {
+      const item = catalog[slug];
+      return item ? [{ slug, qty, ...item }] : [];
+    });
+  }
+
+  function render() {
+    const items = lines();
+    const count = items.reduce((n, i) => n + i.qty, 0);
+    // Se suma en céntimos para evitar errores de decimales.
+    const total = items.reduce((n, i) => n + Math.round(i.price * 100) * i.qty, 0) / 100;
+
+    const badge = $('[data-cart-count]');
+    if (badge) {
+      badge.textContent = String(count);
+      badge.hidden = count === 0;
+    }
+
+    const list = $('[data-cart-list]');
+    const template = $<HTMLTemplateElement>('[data-cart-item]');
+    if (!list || !template) return;
+
+    // Al redibujar se conserva el foco del teclado en el mismo botón.
+    const active = document.activeElement as HTMLElement | null;
+    const focused = active && list.contains(active) ? active.dataset.key : undefined;
+
+    list.replaceChildren(
+      ...items.map((item) => {
+        const row = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+        const set = (selector: string, text: string) => ($(selector, row)!.textContent = text);
+        set('[data-name]', item.name);
+        set('[data-detail]', `${item.volume} · ${formatPrice(item.price)} c/u`);
+        set('[data-qty]', String(item.qty));
+        set('[data-subtotal]', formatPrice(item.price * item.qty));
+        const image = $<HTMLImageElement>('[data-image]', row)!;
+        if (item.image) image.src = item.image;
+        else image.remove();
+        row.querySelectorAll<HTMLButtonElement>('button').forEach((button) => {
+          const step = button.dataset.step;
+          button.dataset.slug = item.slug;
+          button.dataset.key = `${item.slug}:${step ?? 'remove'}`;
+          if (step) {
+            button.setAttribute(
+              'aria-label',
+              `${step === '1' ? 'Agregar' : 'Quitar'} una unidad de ${item.name}`,
+            );
+          }
+        });
+        return row;
+      }),
+    );
+    if (focused) $(`[data-key="${focused}"]`, list)?.focus();
+
+    list.hidden = items.length === 0;
+    $('[data-cart-empty]')!.hidden = items.length > 0;
+    $('[data-cart-footer]')!.hidden = items.length === 0;
+    $('[data-cart-total]')!.textContent = formatPrice(total);
+  }
+
+  // Delegación en document: con ClientRouter estos escuchas se registran una sola vez.
+  document.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement;
+    const dialog = $<HTMLDialogElement>('[data-cart]');
+
+    const add = target.closest<HTMLElement>('[data-add-cart]');
+    if (add) {
+      addToCart(add.dataset.addCart!);
+      const label = $('[data-add-label]', add);
+      if (label) {
+        label.textContent = 'Agregado ✓';
+        setTimeout(() => (label.textContent = 'Agregar al carrito'), 1500);
+      }
+      return;
+    }
+
+    if (target.closest('[data-cart-open]')) return dialog?.showModal();
+    // Cerrar con el botón o tocando fuera del panel
+    if (target === dialog || target.closest('[data-cart-close]')) return dialog?.close();
+    if (target.closest('[data-cart-clear]')) return clearCart();
+
+    if (target.closest('[data-cart-send]')) {
+      window.open(buildCartOrderLink(lines()), '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    const button = target.closest<HTMLElement>('[data-slug]');
+    if (!button) return;
+    const slug = button.dataset.slug!;
+    if (button.matches('[data-remove]')) setQty(slug, 0);
+    else setQty(slug, (readCart()[slug] ?? 0) + Number(button.dataset.step));
+  });
+
+  document.addEventListener(CART_EVENT, render);
+  document.addEventListener('astro:page-load', render);
+  // Cambios hechos en otra pestaña
+  window.addEventListener('storage', render);
+</script>

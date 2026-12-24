@@ -19,5 +19,12 @@
     "description": "Licores de hierbas y especialidades.",
     "color": "#5f8a4a",
     "order": 3
+  },
+  {
+    "id": "vodka",
+    "name": "Vodka",
+    "description": "Vodkas clásicos y saborizados.",
+    "color": "#7cb342",
+    "order": 4
   }
 ]

@@ -1,0 +1,49 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  current: number;
+  total: number;
+  /** Ruta de la página 1, terminada en `/` */
+  basePath: string;
+}
+
+const { current, total, basePath } = Astro.props;
+const href = (n: number) => (n === 1 ? basePath : `${basePath}${n}/`);
+const pages = Array.from({ length: total }, (_, i) => i + 1);
+const itemClass =
+  'grid size-10 place-items-center rounded-sm border border-line text-sm text-muted transition-colors hover:border-accent hover:text-foreground aria-[current=page]:border-accent aria-[current=page]:bg-accent aria-[current=page]:text-accent-contrast';
+---
+
+{total > 1 && (
+  <nav aria-label="Paginación" class="mt-10">
+    <ul class="flex flex-wrap items-center justify-center gap-2">
+      {current > 1 && (
+        <li>
+          <a href={href(current - 1)} rel="prev" aria-label="Página anterior" class={itemClass}>
+            <Icon name="arrowRight" size={16} class="rotate-180" />
+          </a>
+        </li>
+      )}
+      {pages.map((n) => (
+        <li>
+          <a
+            href={href(n)}
+            aria-label={`Página ${n}`}
+            aria-current={n === current ? 'page' : undefined}
+            class={itemClass}
+          >
+            {n}
+          </a>
+        </li>
+      ))}
+      {current < total && (
+        <li>
+          <a href={href(current + 1)} rel="next" aria-label="Página siguiente" class={itemClass}>
+            <Icon name="arrowRight" size={16} />
+          </a>
+        </li>
+      )}
+    </ul>
+  </nav>
+)}

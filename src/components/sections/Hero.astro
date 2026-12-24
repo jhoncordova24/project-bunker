@@ -11,17 +11,17 @@ import Icon from '@/components/ui/Icon.astro';
 const bottles = [
   {
     slug: 'flor-de-cana-anejo-oro-4-750',
-    wrap: 'left-[-6%] bottom-[2%] h-[78%] -rotate-8 z-0',
+    wrap: 'left-[-23%] bottom-[-4%] h-[96%] -rotate-6 lg:left-[-6%] lg:bottom-[2%] lg:h-[78%] lg:-rotate-8 z-0',
     delay: '-2s',
   },
   {
     slug: 'johnnie-walker-red-label-750',
-    wrap: 'left-1/2 -translate-x-1/2 bottom-0 h-full z-10',
+    wrap: 'left-1/2 -translate-x-1/2 bottom-[-9%] h-[118%] lg:bottom-0 lg:h-full z-10',
     delay: '0s',
   },
   {
     slug: 'jagermeister-700',
-    wrap: 'right-[-6%] bottom-[4%] h-[74%] rotate-7 z-0',
+    wrap: 'right-[-23%] bottom-[-4%] h-[96%] rotate-6 lg:right-[-6%] lg:bottom-[4%] lg:h-[74%] lg:rotate-7 z-0',
     delay: '-4s',
   },
 ];
@@ -34,26 +34,32 @@ const bottleImages = await Promise.all(
   }),
 );
 
-// En móvil los dos botones van lado a lado, más compactos, para no robar altura.
-const ctaClass = 'px-3 py-3 text-sm xs:px-8 xs:py-4 xs:text-base';
+// En móvil el catálogo es el botón principal a todo el ancho y WhatsApp queda
+// como enlace discreto debajo; en escritorio van los dos lado a lado.
+const whatsappClass =
+  'max-lg:border-transparent max-lg:bg-transparent max-lg:py-2 max-lg:text-sm max-lg:text-muted';
 ---
 
-{/* Móvil/tablet: el hero ocupa justo una pantalla (bajo la cabecera) y las
-    botellas se encogen para caber en el espacio que deja el texto.
+{/* Móvil/tablet: el hero ocupa justo una pantalla (bajo la cabecera), todo
+    centrado: titular, botellas (se encogen para caber) y botones al pie.
     Escritorio: texto a la izquierda y botellas a la derecha. */}
-<section class="bg-hero relative flex min-h-[calc(100svh-var(--spacing-header))] flex-col overflow-hidden border-b border-line py-8 md:py-12 lg:block lg:min-h-0 lg:py-36">
+<section class="bg-hero relative flex min-h-[calc(100svh-var(--spacing-header)-var(--banner,0px))] flex-col overflow-hidden border-b border-line pt-6 pb-20 md:pt-10 lg:block lg:min-h-0 lg:py-36">
   <div aria-hidden="true" class="absolute inset-0">
     <div class="halo top-[5%] right-[8%] h-[50%] w-[32%] bg-radial-[closest-side] from-accent/14 to-transparent animate-drift-a motion-reduce:animate-none"></div>
     <div class="halo bottom-[-20%] left-[-10%] h-[65%] w-[45%] bg-radial-[closest-side] from-olive/40 to-transparent animate-drift-b motion-reduce:animate-none"></div>
     <div class="absolute inset-0 bg-radial-[ellipse_at_70%_40%] from-transparent from-30% to-background/90 to-80%"></div>
     <div class="grain md:animate-grain motion-reduce:animate-none"></div>
   </div>
-  <Container class="relative flex flex-1 flex-col items-start justify-center gap-3 lg:grid lg:justify-normal lg:justify-items-start lg:gap-4">
+  <Container class="relative flex flex-1 flex-col items-center gap-3 text-center lg:grid lg:text-left lg:justify-normal lg:justify-items-start lg:gap-4">
     <div
       aria-hidden="true"
       style="animation-delay: 500ms"
-      class="animate-fade-up motion-reduce:animate-none pointer-events-none relative order-last max-h-80 min-h-32 w-full flex-1 self-center lg:absolute lg:top-1/2 lg:right-8 lg:h-[130%] lg:max-h-none lg:min-h-0 lg:w-[44%] lg:max-w-150 lg:-translate-y-1/2"
+      class="animate-fade-up motion-reduce:animate-none pointer-events-none relative order-4 my-2 max-h-112 min-h-44 w-full flex-1 self-center lg:order-none lg:my-0 lg:absolute lg:top-1/2 lg:right-8 lg:h-[130%] lg:max-h-none lg:min-h-0 lg:w-[44%] lg:max-w-150 lg:-translate-y-1/2"
     >
+      {/* Resplandor y sombra de apoyo: solo en móvil, para que las botellas
+          no queden flotando sueltas. */}
+      <div class="absolute inset-0 bg-radial-[closest-side] from-accent/25 to-transparent lg:hidden"></div>
+      <div class="absolute bottom-0 left-1/2 h-6 w-64 -translate-x-1/2 bg-radial-[closest-side] from-black/80 to-transparent lg:hidden"></div>
       {/* Cuadrado ajustado a la altura disponible: en móvil el grupo se
           encoge sin que las botellas se separen. */}
       <div class="absolute inset-y-0 left-1/2 aspect-square -translate-x-1/2 lg:right-0 lg:left-0 lg:aspect-auto lg:translate-x-0">
@@ -82,34 +88,32 @@ const ctaClass = 'px-3 py-3 text-sm xs:px-8 xs:py-4 xs:text-base';
     </div>
     <h1
       style="animation-delay: 100ms"
-      class="animate-fade-up motion-reduce:animate-none text-hero font-bold tracking-wide uppercase"
+      class="animate-fade-up motion-reduce:animate-none order-2 lg:order-none text-hero font-bold tracking-wide uppercase"
     >
       {SITE.name}
     </h1>
     <p
       style="animation-delay: 200ms"
-      class="animate-fade-up motion-reduce:animate-none font-display text-xl tracking-wider text-accent uppercase md:text-2xl"
+      class="animate-fade-up motion-reduce:animate-none order-1 font-display text-xs tracking-ultra text-accent uppercase md:text-base lg:order-none lg:text-2xl lg:tracking-wider"
     >
       {SITE.slogan}
     </p>
     <p
       style="animation-delay: 300ms"
-      class="animate-fade-up motion-reduce:animate-none max-w-130 text-base text-muted md:text-lg"
+      class="animate-fade-up motion-reduce:animate-none order-3 max-w-80 max-lg:[@media(max-height:700px)]:hidden lg:order-none lg:max-w-130 text-base text-muted md:text-lg"
     >
       Whiskies, rones, licores y mucho más. Elige, escríbenos por WhatsApp y te lo llevamos.
     </p>
     <div
       style="animation-delay: 400ms"
-      class="animate-fade-up motion-reduce:animate-none mt-2 grid w-full grid-cols-2 gap-2 xs:flex xs:w-auto xs:flex-wrap xs:gap-3 md:mt-4"
+      class="animate-fade-up motion-reduce:animate-none order-5 flex w-full max-w-sm flex-col gap-1 lg:order-none lg:mt-4 lg:w-auto lg:max-w-none lg:flex-row lg:flex-wrap lg:gap-3"
     >
-      <Button href="/catalogo/" size="lg" class={ctaClass}>
+      <Button href="/catalogo/" size="lg">
         Ver catálogo
       </Button>
-      <Button href={buildWhatsAppLink()} external variant="secondary" size="lg" class={ctaClass}>
+      <Button href={buildWhatsAppLink()} external variant="secondary" size="lg" class={whatsappClass}>
         <Icon name="whatsapp" size={18} />{' '}
-        <span>
-          <span class="hidden xs:inline">Pedir por </span>WhatsApp
-        </span>
+        <span>Pedir por WhatsApp</span>
       </Button>
     </div>
   </Container>

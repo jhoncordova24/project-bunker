@@ -14,7 +14,7 @@ const features: { icon: IconName; title: string; text: string }[] = [
   <Container>
     <ul class="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-8">
       {features.map((f) => (
-        <li class="grid content-start gap-1 md:gap-2">
+        <li data-reveal class="grid content-start gap-1 md:gap-2">
           <span class="mb-2 grid size-11 place-items-center rounded-md border border-line bg-surface text-accent md:size-13">
             <Icon name={f.icon} size={22} />
           </span>

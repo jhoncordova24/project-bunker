@@ -26,6 +26,7 @@ const infoLinkClass = 'transition-colors hover:text-accent';
     <form
       class="grid justify-items-start gap-4"
       data-contact-form
+      data-reveal
       data-whatsapp={SITE.contact.whatsapp}
     >
       <label class={labelClass}>
@@ -45,7 +46,7 @@ const infoLinkClass = 'transition-colors hover:text-accent';
       </Button>
     </form>
 
-    <aside class="grid content-start gap-6 rounded-lg border border-line bg-surface p-8">
+    <aside data-reveal class="grid content-start gap-6 rounded-lg border border-line bg-surface p-8">
       <ul class="grid gap-3 text-muted">
         {SITE.contact.address && (
           <li class="flex gap-3">
@@ -100,7 +101,7 @@ const infoLinkClass = 'transition-colors hover:text-accent';
       event.preventDefault();
       const data = new FormData(form);
       const lines = [
-        `Hola, soy ${data.get('name')}.`,
+        `Hola, vengo de la web, soy ${data.get('name')}`,
         data.get('phone') ? `Teléfono: ${data.get('phone')}` : '',
         String(data.get('message') ?? ''),
       ].filter(Boolean);

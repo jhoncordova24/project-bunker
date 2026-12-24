@@ -12,6 +12,8 @@ export const SITE = {
   locale: 'es-PE',
   currency: 'PEN',
   legalAge: 18,
+  // Adorno navideño (cinta y nieve). Pon false cuando pasen las fiestas.
+  christmas: true,
   contact: {
     phone: '+51 971 140 476',
     whatsapp: '51971140476', // Solo dígitos, con código de país

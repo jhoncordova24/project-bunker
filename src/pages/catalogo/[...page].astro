@@ -1,0 +1,29 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PageLayout from '@/layouts/PageLayout.astro';
+import CategoryFilter from '@/components/product/CategoryFilter.astro';
+import ProductGrid from '@/components/product/ProductGrid.astro';
+import Pagination from '@/components/ui/Pagination.astro';
+import { getCategories, getProducts } from '@/lib/catalog';
+
+/** Genera /catalogo/, /catalogo/2/, /catalogo/3/… */
+export const getStaticPaths = (async ({ paginate }) => {
+  // Productos por página de "Todos".
+  return paginate(await getProducts(), { pageSize: 6 });
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const categories = await getCategories();
+const metaTitle = page.currentPage > 1 ? `Catálogo – Página ${page.currentPage}` : 'Catálogo';
+---
+
+<PageLayout
+  eyebrow="Catálogo"
+  title="Todos los productos"
+  description="Explora nuestra selección completa de whiskies, rones y licores."
+  metaTitle={metaTitle}
+>
+  <CategoryFilter categories={categories} />
+  <ProductGrid products={page.data} />
+  <Pagination current={page.currentPage} total={page.lastPage} basePath="/catalogo/" />
+</PageLayout>

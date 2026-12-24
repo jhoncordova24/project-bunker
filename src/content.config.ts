@@ -34,6 +34,7 @@ const products = defineCollection({
       image: image().optional(),
       tags: z.array(z.string()).default([]),
       featured: z.boolean().default(false),
+      isNew: z.boolean().default(false),
       inStock: z.boolean().default(true),
     }),
 });

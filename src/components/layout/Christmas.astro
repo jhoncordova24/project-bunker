@@ -1,0 +1,46 @@
+---
+/**
+ * Adorno navideño: cinta de saludo y nieve suave sobre la página.
+ * Se activa o desactiva con `SITE.christmas` (src/config/site.ts).
+ */
+// Posiciones fijas (no aleatorias) para que todas las páginas se vean igual.
+const flakes = Array.from({ length: 24 }, (_, i) => ({
+  left: (i * 41 + 7) % 100,
+  size: 3 + (i % 4),
+  duration: 11 + ((i * 7) % 10),
+  delay: -((i * 13) % 20),
+  drift: (i % 2 ? 1 : -1) * (2 + (i % 5)),
+}));
+---
+
+<a
+  href="/catalogo/"
+  class="flex h-(--banner) items-center justify-center gap-2 border-b border-accent/40 bg-linear-to-r from-[#5c1418] via-[#8a1f24] to-[#5c1418] px-3 text-center text-xs font-semibold text-white sm:text-sm"
+>
+  <span class="font-display leading-tight uppercase sm:tracking-wider">¡Te deseamos unas felices fiestas, pide ya para tu brindis!</span>
+</a>
+
+<div aria-hidden="true" class="pointer-events-none fixed inset-0 z-40 overflow-hidden motion-reduce:hidden">
+  {flakes.map((f) => (
+    <span
+      class="flake"
+      style={`left:${f.left}%;width:${f.size}px;height:${f.size}px;animation-duration:${f.duration}s;animation-delay:${f.delay}s;--drift:${f.drift}vw`}
+    />
+  ))}
+</div>
+
+<style>
+  .flake {
+    position: absolute;
+    top: -10px;
+    border-radius: 9999px;
+    background: #fff;
+    opacity: 0.5;
+    animation: snow linear infinite;
+  }
+  @keyframes snow {
+    to {
+      transform: translate(var(--drift), calc(100vh + 20px));
+    }
+  }
+</style>

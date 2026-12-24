@@ -32,6 +32,7 @@ export interface Product {
   image?: ImageMetadata;
   tags: string[];
   featured: boolean;
+  isNew: boolean;
   inStock: boolean;
   /** Posición en listados (destacados, relacionados, catálogo) */
   order: number;

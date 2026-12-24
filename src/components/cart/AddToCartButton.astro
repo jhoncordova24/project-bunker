@@ -1,0 +1,16 @@
+---
+import Button from '@/components/ui/Button.astro';
+
+interface Props {
+  slug: string;
+  name: string;
+  size?: 'sm' | 'lg';
+  class?: string;
+}
+
+const { slug, name, size = 'sm', class: className } = Astro.props;
+---
+
+<Button size={size} class={className} data-add-cart={slug} aria-label={`Agregar ${name} al carrito`}>
+  <span data-add-label aria-live="polite">Agregar al carrito</span>
+</Button>

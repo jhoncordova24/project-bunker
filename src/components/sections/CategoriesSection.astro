@@ -17,7 +17,7 @@ const countBy = (slug: string) => products.filter((p) => p.category.slug === slu
     />
     <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
       {categories.map((category) => (
-        <li class="grid">
+        <li class="grid" data-reveal>
           <CategoryCard category={category} count={countBy(category.slug)} />
         </li>
       ))}

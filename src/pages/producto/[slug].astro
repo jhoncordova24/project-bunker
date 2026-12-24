@@ -8,6 +8,7 @@ import Button from '@/components/ui/Button.astro';
 import Badge from '@/components/ui/Badge.astro';
 import Icon from '@/components/ui/Icon.astro';
 import SectionHeading from '@/components/ui/SectionHeading.astro';
+import AddToCartButton from '@/components/cart/AddToCartButton.astro';
 import ProductImage from '@/components/product/ProductImage.astro';
 import ProductPrice from '@/components/product/ProductPrice.astro';
 import ProductGrid from '@/components/product/ProductGrid.astro';
@@ -37,6 +38,9 @@ const ogImage =
     background: '#16181a',
     format: 'jpg',
   }));
+
+// En móvil los botones van más compactos para caber lado a lado.
+const ctaClass = 'px-2 py-3 text-xs xs:px-8 xs:py-4 xs:text-base';
 
 const specs = [
   { label: 'Marca', value: product.brand },
@@ -74,11 +78,15 @@ const specs = [
         <h1 class="text-3xl uppercase">{product.name}</h1>
         <ProductPrice price={product.price} compareAtPrice={product.compareAtPrice} size="lg" />
 
-        {product.inStock ? (
-          <Badge>Disponible</Badge>
-        ) : (
-          <Badge variant="danger">Agotado temporalmente</Badge>
-        )}
+        <div class="flex flex-wrap items-center gap-2">
+          {product.isNew && <Badge variant="accent">Nuevo</Badge>}
+
+          {product.inStock ? (
+            <Badge>Disponible</Badge>
+          ) : (
+            <Badge variant="danger">Agotado temporalmente</Badge>
+          )}
+        </div>
 
         <p class="text-lg text-muted">{product.description}</p>
 
@@ -101,16 +109,29 @@ const specs = [
           </ul>
         )}
 
-        <Button
-          href={product.inStock ? buildProductOrderLink(product) : undefined}
-          external
-          size="lg"
-          disabled={!product.inStock}
-          class="mt-2 w-full xs:w-auto"
-        >
-          <Icon name="whatsapp" size={18} />
-          {product.inStock ? 'Pedir por WhatsApp' : 'No disponible'}
-        </Button>
+        {/* Los dos botones van en una sola fila, también en móvil */}
+        <div class="mt-2 grid w-full grid-cols-2 gap-2 xs:flex xs:w-auto xs:gap-3">
+          {product.inStock && (
+            <AddToCartButton slug={product.slug} name={product.name} size="lg" class={ctaClass} />
+          )}
+          <Button
+            variant="secondary"
+            href={product.inStock ? buildProductOrderLink(product) : undefined}
+            external
+            size="lg"
+            disabled={!product.inStock}
+            class={product.inStock ? ctaClass : `col-span-2 ${ctaClass}`}
+          >
+            <Icon name="whatsapp" size={18} />
+            {product.inStock ? (
+              <span>
+                <span class="hidden xs:inline">Pedir por </span>WhatsApp
+              </span>
+            ) : (
+              'No disponible'
+            )}
+          </Button>
+        </div>
       </div>
     </article>
   </Container>

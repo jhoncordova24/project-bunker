@@ -13,7 +13,7 @@ const { category, count } = Astro.props;
 <a
   href={`/catalogo/${category.slug}/`}
   style={`--tint: ${category.color}`}
-  class="group relative grid gap-1 overflow-hidden rounded-md border border-line bg-surface bg-linear-135 from-(--tint)/16 to-transparent to-60% p-6 transition-colors hover:border-(--tint)"
+  class="group relative grid gap-1 overflow-hidden rounded-md border border-line bg-surface bg-linear-135 from-(--tint)/16 to-transparent to-60% p-6 transition-[translate,border-color] duration-300 hover:-translate-y-1 hover:border-(--tint)"
 >
   <span class="mb-3 text-(--tint)">
     <Icon name="bottle" size={26} />
