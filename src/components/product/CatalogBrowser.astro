@@ -109,6 +109,16 @@ const fieldClass =
         list.append(li);
       }
 
+      // Los filtros viajan en la URL y en los enlaces de categoría, para no perderlos
+      const params = new URLSearchParams(
+        Object.entries({ q: String(data.get('q') ?? ''), price, sort }).filter(([, v]) => v),
+      );
+      const search = params.size ? `?${params}` : '';
+      history.replaceState(history.state, '', location.pathname + search);
+      for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-category-link]')) {
+        link.search = search;
+      }
+
       pagination.hidden = active;
       status.hidden = !active;
       count.textContent =
@@ -123,7 +133,17 @@ const fieldClass =
       form.reset();
       apply();
     });
-    // El navegador puede recordar lo elegido al volver atrás
+    // Recupera los filtros que llegan en la URL
+    for (const [name, value] of new URLSearchParams(location.search)) {
+      const fields = form.querySelectorAll<HTMLInputElement>(`input[name="${CSS.escape(name)}"]`);
+      for (const field of fields) {
+        if (field.type !== 'radio') field.value = value;
+        else if (field.value === value) {
+          field.checked = true;
+          field.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+    }
     apply();
   }
 

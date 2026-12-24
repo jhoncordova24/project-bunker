@@ -13,7 +13,8 @@ const { slug, name, size = 'sm', class: className } = Astro.props;
 ---
 
 <Button size={size} class={className} data-add-cart={slug} aria-label={`Agregar ${name} al carrito`}>
-  <span data-add-label aria-live="polite">Agregar al carrito</span>
+  <!-- En tarjetas estrechas (móvil) se queda en "Agregar" para no desbordar -->
+  <span data-add-label aria-live="polite">Agregar<span class="@max-[14rem]:hidden">{' '}al carrito</span></span>
   <span data-add-check hidden>
     <Icon name="check" size={16} />
   </span>

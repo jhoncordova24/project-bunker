@@ -7,7 +7,7 @@ import { SITE } from '@/config/site';
 const labelClass = 'grid w-full gap-2';
 const labelTextClass = 'text-sm text-muted';
 const fieldClass =
-  'w-full rounded-sm border border-line bg-surface px-4 py-3 transition-colors focus:border-accent focus:outline-none';
+  'w-full rounded-sm border border-line bg-surface px-4 py-3 transition-colors focus:border-accent focus:outline-none user-invalid:border-danger';
 const infoIconClass = 'shrink-0 text-accent';
 const infoLinkClass = 'transition-colors hover:text-accent';
 ---
@@ -31,15 +31,33 @@ const infoLinkClass = 'transition-colors hover:text-accent';
     >
       <label class={labelClass}>
         <span class={labelTextClass}>Nombre</span>
-        <input name="name" type="text" required autocomplete="name" class={fieldClass} />
+        <input
+          name="name"
+          type="text"
+          required
+          autocomplete="name"
+          maxlength="60"
+          pattern={String.raw` *\p{L}[\p{L}\p{M}'’ .\-]*\p{L}[\p{L}\p{M}'’ .\-]*`}
+          title="Escribe tu nombre usando solo letras (mínimo 2)."
+          class={fieldClass}
+        />
       </label>
       <label class={labelClass}>
         <span class={labelTextClass}>Teléfono</span>
-        <input name="phone" type="tel" autocomplete="tel" class={fieldClass} />
+        <input
+          name="phone"
+          type="tel"
+          inputmode="numeric"
+          autocomplete="tel-national"
+          pattern={String.raw`9\d{8}`}
+          title="Escribe un celular de 9 dígitos que empiece con 9."
+          placeholder="9XXXXXXXX"
+          class={fieldClass}
+        />
       </label>
       <label class={labelClass}>
         <span class={labelTextClass}>Mensaje</span>
-        <textarea name="message" rows="5" required class={`${fieldClass} resize-none`}></textarea>
+        <textarea name="message" rows="5" required maxlength="500" class={`${fieldClass} resize-none`}></textarea>
       </label>
       <Button type="submit" size="lg">
         <Icon name="whatsapp" size={18} /> Enviar por WhatsApp
@@ -97,11 +115,25 @@ const infoLinkClass = 'transition-colors hover:text-accent';
   document.addEventListener('astro:page-load', () => {
     const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
 
+    // Descarta al escribir o pegar lo que no corresponde a cada campo
+    const filters: Record<string, (value: string) => string> = {
+      name: (v) => v.replace(/[^\p{L}\p{M}'’ .-]/gu, ''),
+      // Solo dígitos; quita el prefijo 51 si pegan o autocompletan +51 9XX XXX XXX
+      phone: (v) => v.replace(/\D/g, '').replace(/^51(?=9\d{8})/, '').slice(0, 9),
+      message: (v) => v.trimStart(),
+    };
+
+    form?.addEventListener('input', (event) => {
+      const field = event.target as HTMLInputElement;
+      const clean = filters[field.name]?.(field.value);
+      if (clean !== undefined && clean !== field.value) field.value = clean;
+    });
+
     form?.addEventListener('submit', (event) => {
       event.preventDefault();
       const data = new FormData(form);
       const lines = [
-        `Hola, vengo de la web, soy ${data.get('name')}`,
+        `Hola, vengo de la web, soy ${String(data.get('name')).trim()}`,
         data.get('phone') ? `Teléfono: ${data.get('phone')}` : '',
         String(data.get('message') ?? ''),
       ].filter(Boolean);

@@ -21,21 +21,21 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.google(),
-      name: 'Inter',
-      cssVariable: '--font-inter',
-      weights: [400, 500, 600],
+      name: 'Figtree',
+      cssVariable: '--font-figtree',
+      weights: [400, 500, 600, 700],
       styles: ['normal'],
       subsets: ['latin'],
       fallbacks: ['system-ui', 'sans-serif'],
     },
     {
       provider: fontProviders.google(),
-      name: 'Oswald',
-      cssVariable: '--font-oswald',
-      weights: [500, 600, 700],
+      name: 'Marcellus',
+      cssVariable: '--font-marcellus',
+      weights: [400],
       styles: ['normal'],
       subsets: ['latin'],
-      fallbacks: ['Arial Narrow', 'sans-serif'],
+      fallbacks: ['Georgia', 'serif'],
     },
   ],
   // Precarga en segundo plano las rutas internas en cuanto sus enlaces entran

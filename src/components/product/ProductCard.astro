@@ -15,7 +15,7 @@ const href = `/producto/${product.slug}/`;
 const discount = getDiscountPercent(product.price, product.compareAtPrice);
 ---
 
-<article class="group relative flex flex-col overflow-hidden rounded-md border border-line bg-surface transition-[translate,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-accent hover:shadow-elevated">
+<article class="group @container relative flex flex-col overflow-hidden rounded-md border border-line bg-surface transition-[translate,border-color,box-shadow] duration-500 ease-out hover:-translate-y-1 hover:border-accent/35 hover:shadow-elevated">
   <a
     href={href}
     tabindex="-1"

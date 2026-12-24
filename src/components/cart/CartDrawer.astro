@@ -178,10 +178,11 @@ const qtyButton =
       const label = $('[data-add-label]', add);
       if (label) {
         const check = $('[data-add-check]', add)!;
+        label.dataset.original ??= label.innerHTML;
         label.textContent = 'Agregado';
         check.hidden = false;
         setTimeout(() => {
-          label.textContent = 'Agregar al carrito';
+          label.innerHTML = label.dataset.original!;
           check.hidden = true;
         }, 1500);
       }
