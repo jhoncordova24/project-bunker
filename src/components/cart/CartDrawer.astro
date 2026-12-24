@@ -71,9 +71,13 @@ const qtyButton =
         <p class="text-sm font-semibold" data-name></p>
         <p class="text-xs text-muted" data-detail></p>
         <div class="flex items-center gap-2">
-          <button type="button" class={qtyButton} data-step="-1">−</button>
+          <button type="button" class={qtyButton} data-step="-1">
+            <Icon name="minus" size={16} />
+          </button>
           <span class="min-w-6 text-center" data-qty></span>
-          <button type="button" class={qtyButton} data-step="1">+</button>
+          <button type="button" class={qtyButton} data-step="1">
+            <Icon name="plus" size={16} />
+          </button>
           <button type="button" class="ml-auto text-xs text-muted underline" data-remove>
             Quitar
           </button>
@@ -173,8 +177,13 @@ const qtyButton =
       addToCart(add.dataset.addCart!);
       const label = $('[data-add-label]', add);
       if (label) {
-        label.textContent = 'Agregado ✓';
-        setTimeout(() => (label.textContent = 'Agregar al carrito'), 1500);
+        const check = $('[data-add-check]', add)!;
+        label.textContent = 'Agregado';
+        check.hidden = false;
+        setTimeout(() => {
+          label.textContent = 'Agregar al carrito';
+          check.hidden = true;
+        }, 1500);
       }
       return;
     }

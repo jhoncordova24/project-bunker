@@ -45,28 +45,9 @@
   --text-hero--line-height: 0.95;
 
   /* Animaciones */
-  --animate-drift-a: drift-a 18s ease-in-out infinite alternate;
-  --animate-drift-b: drift-b 22s ease-in-out infinite alternate;
   --animate-grain: grain 1s steps(6) infinite;
-  --animate-float: float 7s ease-in-out infinite;
   --animate-fade-up: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 
-  @keyframes drift-a {
-    0% {
-      transform: translate(0, 0) scale(1);
-    }
-    100% {
-      transform: translate(-12%, 10%) scale(1.15);
-    }
-  }
-  @keyframes drift-b {
-    0% {
-      transform: translate(0, 0) scale(1);
-    }
-    100% {
-      transform: translate(15%, -12%) scale(1.2);
-    }
-  }
   @keyframes grain {
     0%,
     100% {
@@ -83,15 +64,6 @@
     }
     80% {
       transform: translate(6%, -2%);
-    }
-  }
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-14px);
     }
   }
   @keyframes fade-up {
@@ -284,19 +256,9 @@ dialog[open]::backdrop {
   @apply py-16 md:py-24;
 }
 
-/* Fondo del hero: los halos de color son capas animadas dentro del componente */
+/* Fondo del hero, detrás de la foto */
 @utility bg-hero {
   background-color: var(--color-background);
-}
-
-/* Halo difuso para fondos decorativos (color y tamaño en el componente, con un
-   degradado radial). Sin `filter: blur()`: en una capa animada el blur se
-   recalcula en la GPU en cada fotograma; el degradado se pinta una sola vez. */
-@utility halo {
-  position: absolute;
-  border-radius: 9999px;
-  pointer-events: none;
-  will-change: transform;
 }
 
 /* Textura de grano de película (ruido SVG) para dar calidez a los fondos */

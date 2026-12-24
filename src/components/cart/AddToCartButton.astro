@@ -1,4 +1,5 @@
 ---
+import Icon from '@/components/ui/Icon.astro';
 import Button from '@/components/ui/Button.astro';
 
 interface Props {
@@ -13,4 +14,7 @@ const { slug, name, size = 'sm', class: className } = Astro.props;
 
 <Button size={size} class={className} data-add-cart={slug} aria-label={`Agregar ${name} al carrito`}>
   <span data-add-label aria-live="polite">Agregar al carrito</span>
+  <span data-add-check hidden>
+    <Icon name="check" size={16} />
+  </span>
 </Button>

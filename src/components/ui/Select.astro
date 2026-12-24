@@ -32,7 +32,7 @@ const { name, label, options, class: className, menuClass } = Astro.props;
       <label class="flex cursor-pointer items-center justify-between gap-4 rounded-sm px-3 py-2.5 text-sm text-muted transition-colors hover:bg-line hover:text-foreground has-checked:text-accent has-focus-visible:bg-line">
         <input type="radio" name={name} value={option.value} checked={i === 0} class="peer sr-only" />
         <span>{option.label}</span>
-        <span class="invisible peer-checked:visible" aria-hidden="true">✓</span>
+        <Icon name="check" size={16} class="invisible shrink-0 peer-checked:visible" />
       </label>
     ))}
   </fieldset>

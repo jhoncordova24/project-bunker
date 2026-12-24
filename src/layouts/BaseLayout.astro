@@ -22,7 +22,7 @@ const { title, description = SITE.description, image, noindex = false } = Astro.
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} – ${SITE.slogan}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // Imagen al compartir el enlace (WhatsApp, Facebook, X…). Por defecto, la portada.
-const ogImage = new URL(image ?? '/og-image.jpg', Astro.site).href;
+const ogImage = new URL(image ?? '/og-image.jpg?v=2', Astro.site).href;
 ---
 
 <!doctype html>
