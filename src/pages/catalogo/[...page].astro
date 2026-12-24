@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import CategoryFilter from '@/components/product/CategoryFilter.astro';
-import ProductGrid from '@/components/product/ProductGrid.astro';
+import CatalogBrowser from '@/components/product/CatalogBrowser.astro';
 import Pagination from '@/components/ui/Pagination.astro';
 import { getCategories, getProducts } from '@/lib/catalog';
 
@@ -13,7 +13,7 @@ export const getStaticPaths = (async ({ paginate }) => {
 }) satisfies GetStaticPaths;
 
 const { page } = Astro.props;
-const categories = await getCategories();
+const [categories, products] = await Promise.all([getCategories(), getProducts()]);
 const metaTitle = page.currentPage > 1 ? `Catálogo – Página ${page.currentPage}` : 'Catálogo';
 ---
 
@@ -24,6 +24,7 @@ const metaTitle = page.currentPage > 1 ? `Catálogo – Página ${page.currentPa
   metaTitle={metaTitle}
 >
   <CategoryFilter categories={categories} />
-  <ProductGrid products={page.data} />
-  <Pagination current={page.currentPage} total={page.lastPage} basePath="/catalogo/" />
+  <CatalogBrowser products={products} pageProducts={page.data}>
+    <Pagination current={page.currentPage} total={page.lastPage} basePath="/catalogo/" />
+  </CatalogBrowser>
 </PageLayout>

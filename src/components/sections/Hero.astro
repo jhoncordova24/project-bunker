@@ -10,8 +10,8 @@ import Icon from '@/components/ui/Icon.astro';
 // Botellas decorativas del hero: debajo del texto en móvil, a la derecha en escritorio. Orden: izquierda, centro, derecha.
 const bottles = [
   {
-    slug: 'flor-de-cana-anejo-oro-4-750',
-    wrap: 'left-[-23%] bottom-[-4%] h-[96%] -rotate-6 lg:left-[-6%] lg:bottom-[2%] lg:h-[78%] lg:-rotate-8 z-0',
+    slug: 'jack-daniels-old-no-7-750',
+    wrap: 'left-[-23%] bottom-[-4%] h-[96%] -rotate-6 lg:left-[-11%] lg:bottom-0 lg:h-[80%] lg:-rotate-6 z-0',
     delay: '-2s',
   },
   {
@@ -20,8 +20,8 @@ const bottles = [
     delay: '0s',
   },
   {
-    slug: 'jagermeister-700',
-    wrap: 'right-[-23%] bottom-[-4%] h-[96%] rotate-6 lg:right-[-6%] lg:bottom-[4%] lg:h-[74%] lg:rotate-7 z-0',
+    slug: 'smirnoff-green-apple-700',
+    wrap: 'right-[-23%] bottom-[-4%] h-[96%] rotate-6 lg:right-[-11%] lg:bottom-0 lg:h-[76%] lg:rotate-6 z-0',
     delay: '-4s',
   },
 ];
@@ -54,7 +54,7 @@ const whatsappClass =
     <div
       aria-hidden="true"
       style="animation-delay: 500ms"
-      class="animate-fade-up motion-reduce:animate-none pointer-events-none relative order-4 my-2 max-h-112 min-h-44 w-full flex-1 self-center lg:order-none lg:my-0 lg:absolute lg:top-1/2 lg:right-8 lg:h-[130%] lg:max-h-none lg:min-h-0 lg:w-[44%] lg:max-w-150 lg:-translate-y-1/2"
+      class="animate-fade-up motion-reduce:animate-none pointer-events-none relative order-4 my-2 max-h-112 min-h-44 w-full flex-1 self-center lg:order-none lg:my-0 lg:absolute lg:top-1/2 lg:right-8 lg:aspect-square lg:max-h-none lg:min-h-0 lg:w-[44%] lg:max-w-130 lg:-translate-y-1/2"
     >
       {/* Resplandor y sombra de apoyo: solo en móvil, para que las botellas
           no queden flotando sueltas. */}
@@ -62,7 +62,7 @@ const whatsappClass =
       <div class="absolute bottom-0 left-1/2 h-6 w-64 -translate-x-1/2 bg-radial-[closest-side] from-black/80 to-transparent lg:hidden"></div>
       {/* Cuadrado ajustado a la altura disponible: en móvil el grupo se
           encoge sin que las botellas se separen. */}
-      <div class="absolute inset-y-0 left-1/2 aspect-square -translate-x-1/2 lg:right-0 lg:left-0 lg:aspect-auto lg:translate-x-0">
+      <div class="absolute inset-y-0 left-1/2 aspect-square -translate-x-1/2 lg:right-0 lg:left-0 lg:translate-x-0">
         {bottleImages.map((b) => (
           <div class:list={['absolute aspect-square', b.wrap]}>
             {/* La animación va en una capa propia y la sombra en la imagen: así la

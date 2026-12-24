@@ -1,0 +1,85 @@
+---
+/**
+ * Desplegable con el estilo de la tienda. Por dentro son radios, así que el
+ * valor viaja en el formulario y las flechas del teclado funcionan solas.
+ */
+import { cn } from '@/utils/cn';
+import Icon from './Icon.astro';
+
+interface Props {
+  name: string;
+  /** Nombre del campo para lectores de pantalla */
+  label: string;
+  /** La primera es la seleccionada por defecto */
+  options: { value: string; label: string }[];
+  class?: string;
+  /** Posición del menú respecto al botón */
+  menuClass?: string;
+}
+
+const { name, label, options, class: className, menuClass } = Astro.props;
+---
+
+<details class={cn('group relative min-w-0', className)} data-select>
+  <summary class="flex h-full cursor-pointer list-none items-center justify-between gap-3 rounded-sm border border-line bg-surface px-3 py-2.5 text-sm transition-colors group-open:border-accent hover:border-accent [&::-webkit-details-marker]:hidden">
+    <span class="sr-only">{label}:</span>
+    <span class="truncate" data-select-value>{options[0]?.label}</span>
+    <Icon name="arrowRight" size={16} class="shrink-0 rotate-90 text-accent transition-transform group-open:-rotate-90" />
+  </summary>
+  <fieldset class={cn('absolute top-full left-0 z-30 mt-2 w-max min-w-full rounded-md border border-line bg-surface-2 p-1.5 shadow-elevated', menuClass)}>
+    <legend class="sr-only">{label}</legend>
+    {options.map((option, i) => (
+      <label class="flex cursor-pointer items-center justify-between gap-4 rounded-sm px-3 py-2.5 text-sm text-muted transition-colors hover:bg-line hover:text-foreground has-checked:text-accent has-focus-visible:bg-line">
+        <input type="radio" name={name} value={option.value} checked={i === 0} class="peer sr-only" />
+        <span>{option.label}</span>
+        <span class="invisible peer-checked:visible" aria-hidden="true">✓</span>
+      </label>
+    ))}
+  </fieldset>
+</details>
+
+<script>
+  const openSelects = () => document.querySelectorAll<HTMLDetailsElement>('[data-select][open]');
+
+  // Un clic fuera cierra el menú (se registra una sola vez para toda la visita)
+  document.addEventListener('pointerdown', (e) => {
+    for (const el of openSelects()) {
+      if (!el.contains(e.target as Node)) el.open = false;
+    }
+  });
+
+  document.addEventListener('astro:page-load', () => {
+    for (const el of document.querySelectorAll<HTMLDetailsElement>('[data-select]')) {
+      const summary = el.querySelector('summary')!;
+      const value = el.querySelector<HTMLElement>('[data-select-value]')!;
+      const sync = () => {
+        const checked = el.querySelector<HTMLInputElement>('input:checked');
+        if (checked) value.textContent = checked.parentElement!.querySelector('span')!.textContent;
+      };
+      const close = () => {
+        el.open = false;
+        summary.focus();
+      };
+
+      el.addEventListener('change', sync);
+      // El reset del formulario avisa antes de restaurar los valores
+      el.closest('form')?.addEventListener('reset', () => setTimeout(sync));
+      sync();
+
+      el.addEventListener('click', (e) => {
+        // detail 0 = clic generado por el teclado: no cerrar al moverse con flechas
+        if (e.detail > 0 && (e.target as Element).closest('label')) close();
+      });
+      el.addEventListener('keydown', (e) => {
+        const onOption = e.target instanceof HTMLInputElement;
+        if (e.key === 'Escape' || (onOption && (e.key === 'Enter' || e.key === ' '))) {
+          e.preventDefault();
+          close();
+        }
+      });
+      el.addEventListener('focusout', (e) => {
+        if (e.relatedTarget && !el.contains(e.relatedTarget as Node)) el.open = false;
+      });
+    }
+  });
+</script>

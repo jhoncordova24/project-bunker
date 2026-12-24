@@ -1,0 +1,131 @@
+---
+/**
+ * Listado del catálogo con buscador, filtro de precio y orden.
+ * Sin filtros se ve la página actual (y la paginación, en el slot); al filtrar
+ * u ordenar se buscan y muestran los resultados de todos los productos.
+ */
+import type { Product } from '@/types/catalog';
+import { formatPrice } from '@/utils/format';
+import Select from '@/components/ui/Select.astro';
+import ProductGrid from './ProductGrid.astro';
+
+interface Props {
+  products: Product[];
+  /** Los de la página actual; sin indicar, se ven todos */
+  pageProducts?: Product[];
+  emptyMessage?: string;
+}
+
+const { products, pageProducts, emptyMessage } = Astro.props;
+const visible = pageProducts && new Set(pageProducts.map((p) => p.slug));
+
+// Rangos (min, max]: el límite superior pertenece al rango
+const priceOptions = [
+  { value: '', label: 'Todos los precios' },
+  { value: '0-50', label: `Hasta ${formatPrice(50)}` },
+  { value: '50-80', label: `${formatPrice(50)} a ${formatPrice(80)}` },
+  { value: '80-', label: `Más de ${formatPrice(80)}` },
+];
+const sortOptions = [
+  { value: '', label: 'Recomendados' },
+  { value: 'price-asc', label: 'Precio: menor a mayor' },
+  { value: 'price-desc', label: 'Precio: mayor a menor' },
+  { value: 'name', label: 'Nombre: A a Z' },
+];
+
+const fieldClass =
+  'w-full min-w-0 rounded-sm border border-line bg-surface px-3 py-2.5 text-base text-foreground transition-colors hover:border-accent sm:text-sm';
+---
+
+<div data-catalog>
+  {products.length > 0 && (
+    <form class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-[1fr_13rem_14rem]" role="search">
+      <input
+        type="search"
+        name="q"
+        placeholder="Buscar producto o marca"
+        aria-label="Buscar producto o marca"
+        autocomplete="off"
+        class:list={[fieldClass, 'col-span-2 sm:col-span-1']}
+      />
+      <Select name="price" label="Precio" options={priceOptions} />
+      <Select name="sort" label="Ordenar" options={sortOptions} menuClass="right-0 left-auto" />
+    </form>
+  )}
+
+  <p class="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted" data-status hidden>
+    <span data-count aria-live="polite"></span>
+    <button type="button" data-clear class="text-accent underline underline-offset-4">
+      Limpiar filtros
+    </button>
+  </p>
+
+  <ProductGrid products={products} visible={visible} emptyMessage={emptyMessage} />
+
+  <div data-pagination>
+    <slot />
+  </div>
+</div>
+
+<script>
+  const normalize = (text: string) =>
+    text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+
+  function initCatalog() {
+    const root = document.querySelector<HTMLElement>('[data-catalog]');
+    const form = root?.querySelector('form');
+    const list = root?.querySelector('ul');
+    if (!root || !form || !list) return;
+
+    const items = [...list.querySelectorAll<HTMLElement>(':scope > li')];
+    const inPage = new Set(items.filter((li) => !li.hidden));
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const pagination = root.querySelector<HTMLElement>('[data-pagination]')!;
+
+    const apply = () => {
+      const data = new FormData(form);
+      const query = normalize(String(data.get('q') ?? ''));
+      const price = String(data.get('price') ?? '');
+      const sort = String(data.get('sort') ?? '');
+      const active = Boolean(query || price || sort);
+      const [min, max] = price.split('-').map(Number);
+
+      const sorted = [...items];
+      const priceOf = (li: HTMLElement) => Number(li.dataset.price);
+      if (sort === 'price-asc') sorted.sort((a, b) => priceOf(a) - priceOf(b));
+      if (sort === 'price-desc') sorted.sort((a, b) => priceOf(b) - priceOf(a));
+      if (sort === 'name') {
+        sorted.sort((a, b) => a.dataset.name!.localeCompare(b.dataset.name!, 'es'));
+      }
+
+      let found = 0;
+      for (const li of sorted) {
+        const matches =
+          normalize(li.dataset.search!).includes(query) &&
+          (!price || (priceOf(li) > min! && (!max || priceOf(li) <= max)));
+        li.hidden = active ? !matches : !inPage.has(li);
+        if (matches) found++;
+        list.append(li);
+      }
+
+      pagination.hidden = active;
+      status.hidden = !active;
+      count.textContent =
+        found === 0
+          ? 'Ningún producto coincide.'
+          : `${found} ${found === 1 ? 'producto' : 'productos'}`;
+    };
+
+    form.addEventListener('input', apply);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    root.querySelector('[data-clear]')!.addEventListener('click', () => {
+      form.reset();
+      apply();
+    });
+    // El navegador puede recordar lo elegido al volver atrás
+    apply();
+  }
+
+  document.addEventListener('astro:page-load', initCatalog);
+</script>

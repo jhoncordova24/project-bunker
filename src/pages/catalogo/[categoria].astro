@@ -3,7 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import CategoryFilter from '@/components/product/CategoryFilter.astro';
-import ProductGrid from '@/components/product/ProductGrid.astro';
+import CatalogBrowser from '@/components/product/CatalogBrowser.astro';
 import { getCategories, getProductsByCategory } from '@/lib/catalog';
 
 export const getStaticPaths = (async () => {
@@ -33,7 +33,7 @@ const products = await getProductsByCategory(category.slug);
     ]}
   />
   <CategoryFilter categories={categories} active={category.slug} />
-  <ProductGrid
+  <CatalogBrowser
     products={products}
     emptyMessage={`Pronto tendremos productos de ${category.name.toLowerCase()}.`}
   />

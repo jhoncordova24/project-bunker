@@ -7,12 +7,15 @@ interface Props {
   products: Product[];
   emptyMessage?: string;
   class?: string;
+  /** Slugs a mostrar; el resto queda oculto en el HTML. Sin indicar, todos */
+  visible?: Set<string>;
 }
 
 const {
   products,
   emptyMessage = 'No hay productos disponibles por ahora.',
   class: className,
+  visible,
 } = Astro.props;
 ---
 
@@ -24,7 +27,14 @@ const {
     )}
   >
     {products.map((product) => (
-      <li class="grid" data-reveal>
+      <li
+        class="grid"
+        data-reveal
+        data-price={product.price}
+        data-name={product.name}
+        data-search={`${product.name} ${product.brand} ${product.category.name}`}
+        hidden={visible && !visible.has(product.slug)}
+      >
         <ProductCard product={product} />
       </li>
     ))}
