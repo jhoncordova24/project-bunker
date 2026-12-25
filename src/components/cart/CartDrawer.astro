@@ -35,7 +35,7 @@ const qtyButton =
 >
   <div class="flex h-full flex-col">
     <div class="flex items-center justify-between border-b border-line p-4">
-      <h2 id="cart-title" class="text-xl uppercase">Tu pedido</h2>
+      <h2 id="cart-title" class="text-xl">Tu pedido</h2>
       <button type="button" class="p-2" data-cart-close>
         <span class="sr-only">Cerrar carrito</span>
         <Icon name="close" size={22} />
@@ -50,7 +50,7 @@ const qtyButton =
     <ul class="flex-1 overflow-y-auto overscroll-contain px-4" data-cart-list></ul>
 
     <div class="grid gap-3 border-t border-line p-4" data-cart-footer hidden>
-      <p class="flex items-baseline justify-between font-display uppercase">
+      <p class="flex items-baseline justify-between font-display">
         <span>Total</span>
         <span class="text-2xl text-accent" data-cart-total></span>
       </p>

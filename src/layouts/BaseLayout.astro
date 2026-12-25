@@ -60,8 +60,8 @@ const ogImage = new URL(image ?? '/og-image.jpg?v=2', Astro.site).href;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    <Font cssVariable="--font-figtree" preload />
-    <Font cssVariable="--font-marcellus" preload />
+    <Font cssVariable="--font-dm-sans" preload />
+    <Font cssVariable="--font-unbounded" preload />
 
     <!-- Navegación sin recarga completa (tipo SPA) -->
     <ClientRouter />

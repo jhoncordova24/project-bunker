@@ -52,7 +52,7 @@ const specs = [
 
 <BaseLayout title={product.name} description={product.description} image={ogImage?.src}>
   <Container>
-    <div class="pt-8">
+    <div class="pt-4 lg:pt-8">
       <Breadcrumbs
         items={[
           { label: 'Inicio', href: '/' },
@@ -63,22 +63,23 @@ const specs = [
       />
     </div>
 
-    <article class="grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-12">
+    <article class="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-12">
       <div class="overflow-hidden rounded-lg border border-line">
-        <ProductImage product={product} eager />
+        {/* En móvil la imagen es más baja para ver precio y botones sin tanto scroll */}
+        <ProductImage product={product} eager class="max-lg:aspect-auto max-lg:h-[36svh] max-lg:min-h-56 max-lg:grid-rows-1" />
       </div>
 
-      <div class="grid justify-items-start gap-4">
+      <div class="grid justify-items-start gap-3 lg:gap-4">
         <a
-          class="font-display text-sm tracking-eyebrow text-accent uppercase"
+          class="font-display text-sm text-accent"
           href={`/catalogo/${product.category.slug}/`}
         >
           {product.category.name}
         </a>
-        <h1 class="text-3xl uppercase">{product.name}</h1>
-        <ProductPrice price={product.price} compareAtPrice={product.compareAtPrice} size="lg" />
+        <h1 class="text-2xl lg:text-3xl">{product.name}</h1>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <ProductPrice price={product.price} compareAtPrice={product.compareAtPrice} size="lg" />
 
-        <div class="flex flex-wrap items-center gap-2">
           {product.isNew && <Badge variant="accent">Nuevo</Badge>}
 
           {product.inStock ? (
@@ -88,9 +89,11 @@ const specs = [
           )}
         </div>
 
-        <p class="text-lg text-muted">{product.description}</p>
+        {/* En móvil, descripción y ficha bajan para que los botones queden a la vista */}
 
-        <dl class="grid w-full grid-cols-2 gap-3 border-y border-line py-4">
+        <p class="text-muted max-lg:order-last lg:text-lg">{product.description}</p>
+
+        <dl class="grid w-full max-lg:order-last grid-cols-2 gap-3 border-y border-line py-4">
           {specs.map((s) => (
             <div>
               <dt class="text-xs tracking-widest text-muted uppercase">{s.label}</dt>
@@ -100,7 +103,7 @@ const specs = [
         </dl>
 
         {product.tags.length > 0 && (
-          <ul class="flex flex-wrap gap-2">
+          <ul class="flex flex-wrap gap-2 max-lg:order-last">
             {product.tags.map((t) => (
               <li>
                 <Badge>{t}</Badge>
@@ -110,7 +113,7 @@ const specs = [
         )}
 
         {/* Los dos botones van en una sola fila, también en móvil */}
-        <div class="mt-2 grid w-full grid-cols-2 gap-2 xs:flex xs:w-auto xs:gap-3">
+        <div class="grid w-full lg:mt-2 grid-cols-2 gap-2 xs:flex xs:w-auto xs:gap-3">
           {product.inStock && (
             <AddToCartButton slug={product.slug} name={product.name} size="lg" class={ctaClass} />
           )}

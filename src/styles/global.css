@@ -6,10 +6,10 @@
 
 @import 'tailwindcss';
 
-/* Las variables --font-figtree / --font-marcellus las define <Font /> (BaseLayout) */
+/* Las variables --font-dm-sans / --font-unbounded las define <Font /> (BaseLayout) */
 @theme inline {
-  --font-display: var(--font-marcellus);
-  --font-sans: var(--font-figtree);
+  --font-display: var(--font-unbounded);
+  --font-sans: var(--font-dm-sans);
 }
 
 /* --------------------------------------------------------------------------
@@ -144,7 +144,7 @@
   h2,
   h3,
   h4 {
-    @apply font-display leading-[1.1] font-normal tracking-[0.01em] text-balance;
+    @apply font-display leading-[1.15] font-semibold tracking-normal text-balance;
   }
 
   p {

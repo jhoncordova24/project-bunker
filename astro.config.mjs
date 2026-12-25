@@ -21,8 +21,8 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.google(),
-      name: 'Figtree',
-      cssVariable: '--font-figtree',
+      name: 'DM Sans',
+      cssVariable: '--font-dm-sans',
       weights: [400, 500, 600, 700],
       styles: ['normal'],
       subsets: ['latin'],
@@ -30,12 +30,12 @@ export default defineConfig({
     },
     {
       provider: fontProviders.google(),
-      name: 'Marcellus',
-      cssVariable: '--font-marcellus',
-      weights: [400],
+      name: 'Unbounded',
+      cssVariable: '--font-unbounded',
+      weights: [400, 600],
       styles: ['normal'],
       subsets: ['latin'],
-      fallbacks: ['Georgia', 'serif'],
+      fallbacks: ['system-ui', 'sans-serif'],
     },
   ],
   // Precarga en segundo plano las rutas internas en cuanto sus enlaces entran
